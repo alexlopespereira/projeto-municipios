@@ -260,6 +260,9 @@ def check_page(number, page, names, page_names):
     visuals = page.get("visuais")
     if not isinstance(visuals, list) or not visuals:
         return problems + [where + " precisa de ao menos um visual em 'visuais'."]
+    if "cor_titulo" in page and not (isinstance(page["cor_titulo"], str)
+                                     and re.fullmatch(r"#[0-9A-Fa-f]{6}", page["cor_titulo"])):
+        problems.append(where + ": 'cor_titulo' precisa ser uma cor como \"#C0392B\".")
     boxes = []
     if page.get("titulo") or page.get("subtitulo"):
         boxes.append(("o cabeçalho da página", (0, 0, PAGE_WIDTH, HEADER_BOTTOM)))
@@ -508,7 +511,8 @@ class Builder:
                 "color": {"solid": {"color": text_literal("#F3F6FA")}}, "transparency": literal("0D")}}]}})
         decorations = []
         if page.get("titulo"):
-            decorations.append(("titulo", page["titulo"], [24, 6, 1232, 54], "20pt", TEXT_COLOR))
+            decorations.append(("titulo", page["titulo"], [24, 6, 1232, 54], "20pt",
+                                page.get("cor_titulo", TEXT_COLOR)))
         if page.get("subtitulo"):
             decorations.append(("subtitulo", page["subtitulo"], [24, 58, 1232, 36], "12pt", SOFT_COLOR))
         if page.get("nota"):

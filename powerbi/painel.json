@@ -29,6 +29,7 @@
     {
       "nome": "Ranking das UFs",
       "titulo": "IDEB da rede pública: comparação entre as UFs",
+      "cor_titulo": "#C0392B",
       "subtitulo": "Quais UFs estão na frente e quais estão atrás? Clique em uma barra ou escolha a UF para filtrar os números.",
       "nota": "Fonte: INEP, IDEB 2023, rede pública. O IDEB de cada UF é a média simples dos seus municípios: cada município pesa igual, sem ponderar pela população. IDEB vazio é ausência de dado, não zero. A queda é a diferença entre as duas médias.",
       "visuais": [
@@ -45,6 +46,7 @@
     {
       "nome": "Detalhe por UF",
       "titulo": "Detalhe por UF",
+      "cor_titulo": "#C0392B",
       "subtitulo": "Sem UF escolhida, a tabela mostra todas. Escolha uma UF para ver seus municípios com menor IDEB nos anos iniciais.",
       "nota": "Fontes: INEP, IDEB 2023, rede pública; IBGE, população do Censo 2022. Médias simples dos municípios. A distância até 6,0 usa a meta do IDEB para os anos iniciais; quanto maior, menor o IDEB. Municípios sem IDEB ficam fora do ranking. Nomes repetidos aparecem com a sigla da UF.",
       "visuais": [

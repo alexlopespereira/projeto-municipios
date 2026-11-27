@@ -75,6 +75,8 @@ Formatos comuns: `#,0` (inteiro com separador de milhar), `#,0.0` (uma casa), `0
 
 `nome` é o texto da aba. `titulo`, `subtitulo` e `nota` são opcionais e viram caixas de texto fixas.
 
+`cor_titulo` é opcional e muda a cor do título da página, no formato `"#RRGGBB"`, como `"#C0392B"` (vermelho). Sem ele, o título fica azul-escuro (`#18354A`).
+
 ## Posição dos visuais
 
 A página tem **1280 x 720 pixels**. Cada visual tem `"posicao": [x, y, largura, altura]`, contados a partir do canto superior esquerdo.
