@@ -1,0 +1,88 @@
+table Municipios
+	lineageTag: b663188a-e01b-557b-8254-cc97cafdd74d
+
+	measure Municípios = COUNTROWS(Municipios)
+		formatString: #,0
+		lineageTag: 3b447360-c2d9-52b5-b9b2-57a8c637e52a
+
+	measure População = SUM(Municipios[populacao])
+		formatString: #,0
+		lineageTag: 581ee676-4373-51b8-9a49-a4d0f868ed4e
+
+	measure 'IDEB anos iniciais' = AVERAGE(Municipios[ideb_anos_iniciais])
+		formatString: 0.0
+		lineageTag: 9475cacc-0782-5e6a-9658-b4a79e4e3a58
+
+	measure 'IDEB anos finais' = AVERAGE(Municipios[ideb_anos_finais])
+		formatString: 0.0
+		lineageTag: 8ef30907-cbeb-5e93-b0af-5291c559ec65
+
+	measure 'Queda iniciais para finais' = [IDEB anos iniciais] - [IDEB anos finais]
+		formatString: 0.0
+		lineageTag: b0feacb1-0bcc-5b62-b678-03e213549b00
+
+	measure 'Sem IDEB anos iniciais' = COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais])))
+		formatString: #,0
+		lineageTag: 7b85afb1-1599-564c-94fb-ef7bec94aaaa
+
+	measure 'Sem IDEB anos finais' = COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_finais])))
+		formatString: #,0
+		lineageTag: c967e637-86ed-59a5-b335-f8513267b9d8
+
+	measure 'Distância até 6,0 (anos iniciais)' = IF(ISBLANK([IDEB anos iniciais]), BLANK(), 6 - [IDEB anos iniciais])
+		formatString: 0.0
+		lineageTag: dd4ce014-a09c-51fa-8cbf-d9e0c66fd6bb
+
+	column codigo_ibge
+		dataType: string
+		lineageTag: 63435bf4-e49b-5f14-92d4-de0802718670
+		summarizeBy: none
+		sourceColumn: codigo_ibge
+
+	column municipio
+		dataType: string
+		lineageTag: 16f015a6-4289-5443-a475-00b0edcc788f
+		summarizeBy: none
+		sourceColumn: municipio
+
+	column uf
+		dataType: string
+		lineageTag: 22c3b120-5b7f-58d2-8222-5100891362a0
+		summarizeBy: none
+		sourceColumn: uf
+
+	column populacao
+		dataType: int64
+		formatString: 0
+		lineageTag: d8eca07e-2c9f-5df8-91fb-fd7bfa47ff9e
+		summarizeBy: none
+		sourceColumn: populacao
+
+	column ideb_anos_iniciais
+		dataType: double
+		lineageTag: 2f3a3302-084d-502e-b426-20878dca1372
+		summarizeBy: none
+		sourceColumn: ideb_anos_iniciais
+
+	column ideb_anos_finais
+		dataType: double
+		lineageTag: 2e8c5daf-ed46-53a9-9d0a-6bca1a623b99
+		summarizeBy: none
+		sourceColumn: ideb_anos_finais
+
+	column municipio_uf = Municipios[municipio] & " - " & Municipios[uf]
+		dataType: string
+		lineageTag: fd792043-86bd-5ce3-bb1b-4c9afb6660e6
+		summarizeBy: none
+
+	partition Municipios = m
+		mode: import
+		source =
+				let
+				    Fonte = Csv.Document(File.Contents(CaminhoCsv), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    Cabecalhos = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+				    Colunas = Table.SelectColumns(Cabecalhos, {"codigo_ibge", "municipio", "uf", "populacao", "ideb_anos_iniciais", "ideb_anos_finais"}),
+				    Tipos = Table.TransformColumns(Colunas, {{"codigo_ibge", each if _ = null then null else Text.From(_), type text}, {"municipio", each if _ = null then null else Text.From(_), type text}, {"uf", each if _ = null then null else Text.From(_), type text}, {"populacao", each if _ = null or _ = "" then null else Int64.From(Number.FromText(_, "en-US")), Int64.Type}, {"ideb_anos_iniciais", each if _ = null or _ = "" then null else Number.FromText(_, "en-US"), type number}, {"ideb_anos_finais", each if _ = null or _ = "" then null else Number.FromText(_, "en-US"), type number}})
+				in
+				    Tipos
+

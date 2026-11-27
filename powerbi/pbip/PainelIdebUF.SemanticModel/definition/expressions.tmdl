@@ -1,0 +1,5 @@
+expression CaminhoCsv = "C:/Projects/idp/assistente-aulas/disciplinas/agentes-nivelamento/output/validacao-praticas/municipios/projeto-municipios/dados/municipios.csv" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d49ff781-492d-51e9-8173-fa481b8f17b9
+
+	annotation PBI_ResultType = Text
+

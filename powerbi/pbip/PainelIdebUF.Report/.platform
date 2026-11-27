@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "IDEB: comparação entre as UFs"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "36de5f6d-8651-5bb7-b844-102d03050498"
+  }
+}

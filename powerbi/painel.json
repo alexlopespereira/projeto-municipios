@@ -1,0 +1,57 @@
+{
+  "nome": "PainelIdebUF",
+  "titulo": "IDEB: comparação entre as UFs",
+  "tabela": "Municipios",
+  "csv": "../dados/municipios.csv",
+  "separador": ",",
+  "colunas": {
+    "codigo_ibge": "texto",
+    "municipio": "texto",
+    "uf": "texto",
+    "populacao": "inteiro",
+    "ideb_anos_iniciais": "decimal",
+    "ideb_anos_finais": "decimal"
+  },
+  "colunas_calculadas": [
+    {"nome": "municipio_uf", "dax": "Municipios[municipio] & \" - \" & Municipios[uf]", "tipo": "texto"}
+  ],
+  "medidas": [
+    {"nome": "Municípios", "dax": "COUNTROWS(Municipios)", "formato": "#,0"},
+    {"nome": "População", "dax": "SUM(Municipios[populacao])", "formato": "#,0"},
+    {"nome": "IDEB anos iniciais", "dax": "AVERAGE(Municipios[ideb_anos_iniciais])", "formato": "0.0"},
+    {"nome": "IDEB anos finais", "dax": "AVERAGE(Municipios[ideb_anos_finais])", "formato": "0.0"},
+    {"nome": "Queda iniciais para finais", "dax": "[IDEB anos iniciais] - [IDEB anos finais]", "formato": "0.0"},
+    {"nome": "Sem IDEB anos iniciais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais])))", "formato": "#,0"},
+    {"nome": "Sem IDEB anos finais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_finais])))", "formato": "#,0"},
+    {"nome": "Distância até 6,0 (anos iniciais)", "dax": "IF(ISBLANK([IDEB anos iniciais]), BLANK(), 6 - [IDEB anos iniciais])", "formato": "0.0"}
+  ],
+  "paginas": [
+    {
+      "nome": "Ranking das UFs",
+      "titulo": "IDEB da rede pública: comparação entre as UFs",
+      "subtitulo": "Quais UFs estão na frente e quais estão atrás? Clique em uma barra ou escolha a UF para filtrar os números.",
+      "nota": "Fonte: INEP, IDEB 2023, rede pública. O IDEB de cada UF é a média simples dos seus municípios: cada município pesa igual, sem ponderar pela população. IDEB vazio é ausência de dado, não zero. A queda é a diferença entre as duas médias.",
+      "visuais": [
+        {"tipo": "cartao", "titulo": "Municípios", "medida": "Municípios", "posicao": [24, 104, 192, 96]},
+        {"tipo": "cartao", "titulo": "IDEB anos iniciais (média)", "medida": "IDEB anos iniciais", "posicao": [232, 104, 192, 96]},
+        {"tipo": "cartao", "titulo": "IDEB anos finais (média)", "medida": "IDEB anos finais", "posicao": [440, 104, 192, 96]},
+        {"tipo": "cartao", "titulo": "Queda iniciais para finais", "medida": "Queda iniciais para finais", "posicao": [648, 104, 192, 96]},
+        {"tipo": "cartao", "titulo": "Municípios sem IDEB (iniciais)", "medida": "Sem IDEB anos iniciais", "posicao": [856, 104, 192, 96]},
+        {"tipo": "segmentacao", "titulo": "UF", "campo": "uf", "posicao": [1064, 104, 192, 96]},
+        {"tipo": "barras", "titulo": "IDEB dos anos iniciais por UF", "subtitulo": "Média simples dos municípios de cada UF, da maior para a menor", "categoria": "uf", "valor": "IDEB anos iniciais", "posicao": [24, 212, 608, 452]},
+        {"tipo": "barras", "titulo": "IDEB dos anos finais por UF", "subtitulo": "Média simples dos municípios de cada UF, da maior para a menor", "categoria": "uf", "valor": "IDEB anos finais", "posicao": [648, 212, 608, 452]}
+      ]
+    },
+    {
+      "nome": "Detalhe por UF",
+      "titulo": "Detalhe por UF",
+      "subtitulo": "Sem UF escolhida, a tabela mostra todas. Escolha uma UF para ver seus municípios com menor IDEB nos anos iniciais.",
+      "nota": "Fontes: INEP, IDEB 2023, rede pública; IBGE, população do Censo 2022. Médias simples dos municípios. A distância até 6,0 usa a meta do IDEB para os anos iniciais; quanto maior, menor o IDEB. Municípios sem IDEB ficam fora do ranking. Nomes repetidos aparecem com a sigla da UF.",
+      "visuais": [
+        {"tipo": "segmentacao", "titulo": "UF", "campo": "uf", "posicao": [24, 104, 300, 80]},
+        {"tipo": "barras", "titulo": "15 municípios com menor IDEB dos anos iniciais", "subtitulo": "Distância até o IDEB 6,0: quanto maior a barra, menor o IDEB", "categoria": "municipio_uf", "valor": "Distância até 6,0 (anos iniciais)", "top": 15, "posicao": [24, 196, 540, 468]},
+        {"tipo": "tabela", "titulo": "Indicadores por UF", "subtitulo": "IDEB: média simples dos municípios", "campos": ["uf", "Municípios", "População", "IDEB anos iniciais", "IDEB anos finais", "Queda iniciais para finais", "Sem IDEB anos iniciais", "Sem IDEB anos finais"], "posicao": [580, 104, 676, 560]}
+      ]
+    }
+  ]
+}
