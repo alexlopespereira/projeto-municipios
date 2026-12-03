@@ -7,52 +7,60 @@ import csv
 from collections import defaultdict
 from pathlib import Path
 
-PASTA = Path(__file__).resolve().parent
-CSV = PASTA.parent / "dados" / "municipios.csv"
+FOLDER = Path(__file__).resolve().parent
+CSV_PATH = FOLDER.parent / "dados" / "municipios.csv"
 
 
-def numero(texto):
-    return float(texto) if texto.strip() else None
+def to_number(text):
+    return float(text) if text.strip() else None
 
 
-def media(valores):
-    validos = [v for v in valores if v is not None]
-    return sum(validos) / len(validos) if validos else None
+def mean(values):
+    valid = [v for v in values if v is not None]
+    return sum(valid) / len(valid) if valid else None
 
 
-def resumo(linhas):
-    ini = [numero(l["ideb_anos_iniciais"]) for l in linhas]
-    fin = [numero(l["ideb_anos_finais"]) for l in linhas]
-    m_ini, m_fin = media(ini), media(fin)
+def summarize(rows):
+    early = [to_number(r["ideb_anos_iniciais"]) for r in rows]
+    late = [to_number(r["ideb_anos_finais"]) for r in rows]
+    mean_early, mean_late = mean(early), mean(late)
     return {
-        "municipios": len(linhas),
-        "populacao": sum(int(l["populacao"]) for l in linhas),
-        "ini": m_ini,
-        "fin": m_fin,
-        "queda": m_ini - m_fin,
-        "sem_ini": ini.count(None),
-        "sem_fin": fin.count(None),
+        "municipios": len(rows),
+        "populacao": sum(int(r["populacao"]) for r in rows),
+        "ini": mean_early,
+        "fin": mean_late,
+        "queda": None if mean_early is None or mean_late is None else mean_early - mean_late,
+        "sem_ini": early.count(None),
+        "sem_fin": late.count(None),
     }
 
 
-def br(valor, casas=1):
-    texto = f"{valor:,.{casas}f}"
-    return texto.replace(",", "X").replace(".", ",").replace("X", ".")
+def br(value, decimals=1):
+    if value is None:
+        return "(vazio)"
+    text = f"{value:,.{decimals}f}"
+    return text.replace(",", "X").replace(".", ",").replace("X", ".")
 
 
-with CSV.open(encoding="utf-8-sig", newline="") as arquivo:
-    linhas = list(csv.DictReader(arquivo))
+def ranking(summaries, key):
+    """UFs da maior para a menor média; UFs sem nenhum valor ficam de fora."""
+    with_value = [uf for uf in summaries if summaries[uf][key] is not None]
+    return sorted(with_value, key=lambda uf: summaries[uf][key], reverse=True)
 
-por_uf = defaultdict(list)
-for linha in linhas:
-    por_uf[linha["uf"]].append(linha)
 
-brasil = resumo(linhas)
-ufs = {uf: resumo(ls) for uf, ls in por_uf.items()}
-ordem_ini = sorted(ufs, key=lambda uf: ufs[uf]["ini"], reverse=True)
-ordem_fin = sorted(ufs, key=lambda uf: ufs[uf]["fin"], reverse=True)
+with CSV_PATH.open(encoding="utf-8-sig", newline="") as source:
+    rows = list(csv.DictReader(source))
 
-saida = [
+rows_by_uf = defaultdict(list)
+for row in rows:
+    rows_by_uf[row["uf"]].append(row)
+
+brazil = summarize(rows)
+states = {uf: summarize(uf_rows) for uf, uf_rows in rows_by_uf.items()}
+order_early = ranking(states, "ini")
+order_late = ranking(states, "fin")
+
+output = [
     "# Conferência do painel",
     "",
     "Números calculados por `powerbi/conferencia.py`, lendo o CSV direto, sem o Power BI.",
@@ -61,31 +69,33 @@ saida = [
     "",
     "## Página 'Ranking das UFs', sem filtro (Brasil)",
     "",
-    f"- Municípios: {br(brasil['municipios'], 0)} (contagem de linhas)",
-    f"- IDEB anos iniciais (média): {br(brasil['ini'])} (valor exato {brasil['ini']:.4f})",
-    f"- IDEB anos finais (média): {br(brasil['fin'])} (valor exato {brasil['fin']:.4f})",
-    f"- Queda iniciais para finais: {br(brasil['queda'])} (diferença entre as duas médias)",
-    f"- Municípios sem IDEB (iniciais): {br(brasil['sem_ini'], 0)} (campos vazios)",
+    f"- Municípios: {br(brazil['municipios'], 0)} (contagem de linhas)",
+    f"- IDEB anos iniciais (média): {br(brazil['ini'])} (valor exato {brazil['ini']:.4f})",
+    f"- IDEB anos finais (média): {br(brazil['fin'])} (valor exato {brazil['fin']:.4f})",
+    f"- Queda iniciais para finais: {br(brazil['queda'])} (diferença entre as duas médias)",
+    f"- Municípios sem IDEB (iniciais): {br(brazil['sem_ini'], 0)} (campos vazios)",
     "",
-    f"- Maior IDEB anos iniciais: {ordem_ini[0]} ({br(ufs[ordem_ini[0]]['ini'])}); menor: {ordem_ini[-1]} ({br(ufs[ordem_ini[-1]]['ini'])})",
-    f"- Maior IDEB anos finais: {ordem_fin[0]} ({br(ufs[ordem_fin[0]]['fin'])}); menor: {ordem_fin[-1]} ({br(ufs[ordem_fin[-1]]['fin'])})",
+    f"- Maior IDEB anos iniciais: {order_early[0]} ({br(states[order_early[0]]['ini'])}); "
+    f"menor: {order_early[-1]} ({br(states[order_early[-1]]['ini'])})",
+    f"- Maior IDEB anos finais: {order_late[0]} ({br(states[order_late[0]]['fin'])}); "
+    f"menor: {order_late[-1]} ({br(states[order_late[-1]]['fin'])})",
     "",
     "## Página 'Detalhe por UF': tabela 'Indicadores por UF'",
     "",
     "| UF | Municípios | População | IDEB iniciais | IDEB finais | Queda | Sem IDEB iniciais | Sem IDEB finais |",
     "|---|---:|---:|---:|---:|---:|---:|---:|",
 ]
-for uf in sorted(ufs):
-    r = ufs[uf]
-    saida.append(f"| {uf} | {br(r['municipios'], 0)} | {br(r['populacao'], 0)} | {br(r['ini'])} | "
-                 f"{br(r['fin'])} | {br(r['queda'])} | {r['sem_ini']} | {r['sem_fin']} |")
+for uf in sorted(states):
+    s = states[uf]
+    output.append(f"| {uf} | {br(s['municipios'], 0)} | {br(s['populacao'], 0)} | {br(s['ini'])} | "
+                  f"{br(s['fin'])} | {br(s['queda'])} | {s['sem_ini']} | {s['sem_fin']} |")
 
-com_ideb = [l for l in linhas if l["ideb_anos_iniciais"].strip()]
-piores = sorted(com_ideb, key=lambda l: float(l["ideb_anos_iniciais"]))[:5]
-saida += ["", "## Gráfico '15 municípios com menor IDEB', sem filtro: os cinco primeiros", ""]
-for l in piores:
-    ideb = float(l["ideb_anos_iniciais"])
-    saida.append(f"- {l['municipio']} - {l['uf']}: IDEB {br(ideb)}, distância até 6,0 = {br(6 - ideb)}")
+with_ideb = [r for r in rows if r["ideb_anos_iniciais"].strip()]
+lowest = sorted(with_ideb, key=lambda r: float(r["ideb_anos_iniciais"]))[:5]
+output += ["", "## Gráfico '15 municípios com menor IDEB', sem filtro: os cinco primeiros", ""]
+for r in lowest:
+    ideb = float(r["ideb_anos_iniciais"])
+    output.append(f"- {r['municipio']} - {r['uf']}: IDEB {br(ideb)}, distância até 6,0 = {br(6 - ideb)}")
 
-(PASTA / "conferencia.md").write_text("\n".join(saida) + "\n", encoding="utf-8")
-print("\n".join(saida))
+(FOLDER / "conferencia.md").write_text("\n".join(output) + "\n", encoding="utf-8")
+print("\n".join(output))

@@ -22,7 +22,7 @@
     {"nome": "PIB por habitante (R$)", "dax": "DIVIDE(SUM(Municipios[pib_mil_reais]) * 1000, SUM(Municipios[populacao]))", "formato": "#,0"},
     {"nome": "IDEB anos iniciais", "dax": "AVERAGE(Municipios[ideb_anos_iniciais])", "formato": "0.0"},
     {"nome": "IDEB anos finais", "dax": "AVERAGE(Municipios[ideb_anos_finais])", "formato": "0.0"},
-    {"nome": "Sem IDEB anos iniciais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais])))", "formato": "#,0"}
+    {"nome": "Sem IDEB anos iniciais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais]))) + 0", "formato": "#,0"}
   ],
   "paginas": [
     {

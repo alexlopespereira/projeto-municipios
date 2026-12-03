@@ -4,10 +4,10 @@
   "position": {
     "x": 580,
     "y": 104,
-    "z": 0,
+    "z": 4000,
     "height": 560,
     "width": 676,
-    "tabOrder": 0
+    "tabOrder": 4000
   },
   "visual": {
     "visualType": "tableEx",
@@ -41,7 +41,7 @@
                   "Property": "Municípios"
                 }
               },
-              "queryRef": "Municípios",
+              "queryRef": "Municipios.Municípios",
               "nativeQueryRef": "Municípios"
             },
             {
@@ -55,7 +55,7 @@
                   "Property": "População"
                 }
               },
-              "queryRef": "População",
+              "queryRef": "Municipios.População",
               "nativeQueryRef": "População"
             },
             {
@@ -69,7 +69,7 @@
                   "Property": "IDEB anos iniciais"
                 }
               },
-              "queryRef": "IDEB anos iniciais",
+              "queryRef": "Municipios.IDEB anos iniciais",
               "nativeQueryRef": "IDEB anos iniciais"
             },
             {
@@ -83,7 +83,7 @@
                   "Property": "IDEB anos finais"
                 }
               },
-              "queryRef": "IDEB anos finais",
+              "queryRef": "Municipios.IDEB anos finais",
               "nativeQueryRef": "IDEB anos finais"
             },
             {
@@ -97,7 +97,7 @@
                   "Property": "Queda iniciais para finais"
                 }
               },
-              "queryRef": "Queda iniciais para finais",
+              "queryRef": "Municipios.Queda iniciais para finais",
               "nativeQueryRef": "Queda iniciais para finais"
             },
             {
@@ -111,7 +111,7 @@
                   "Property": "Sem IDEB anos iniciais"
                 }
               },
-              "queryRef": "Sem IDEB anos iniciais",
+              "queryRef": "Municipios.Sem IDEB anos iniciais",
               "nativeQueryRef": "Sem IDEB anos iniciais"
             },
             {
@@ -125,7 +125,7 @@
                   "Property": "Sem IDEB anos finais"
                 }
               },
-              "queryRef": "Sem IDEB anos finais",
+              "queryRef": "Municipios.Sem IDEB anos finais",
               "nativeQueryRef": "Sem IDEB anos finais"
             }
           ]

@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 212,
-    "z": 0,
+    "z": 8000,
     "height": 452,
     "width": 608,
-    "tabOrder": 0
+    "tabOrder": 8000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -45,7 +45,7 @@
                   "Property": "IDEB anos iniciais"
                 }
               },
-              "queryRef": "IDEB anos iniciais",
+              "queryRef": "Municipios.IDEB anos iniciais",
               "nativeQueryRef": "IDEB anos iniciais"
             }
           ]

@@ -4,10 +4,10 @@
   "position": {
     "x": 856,
     "y": 104,
-    "z": 0,
+    "z": 6000,
     "height": 96,
     "width": 192,
-    "tabOrder": 0
+    "tabOrder": 6000
   },
   "visual": {
     "visualType": "card",
@@ -27,7 +27,7 @@
                   "Property": "Sem IDEB anos iniciais"
                 }
               },
-              "queryRef": "Sem IDEB anos iniciais",
+              "queryRef": "Municipios.Sem IDEB anos iniciais",
               "nativeQueryRef": "Sem IDEB anos iniciais"
             }
           ]

@@ -46,10 +46,10 @@ Uma medida é uma fórmula que o Power BI recalcula para cada recorte: o país i
 | Soma | `SUM(Municipios[populacao])` |
 | Média simples (ignora vazios) | `AVERAGE(Municipios[ideb_anos_iniciais])` |
 | Razão entre somas | `DIVIDE(SUM(Municipios[a]), SUM(Municipios[b]))` |
-| Quantos vazios | `COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[coluna])))` |
+| Quantos vazios | `COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[coluna]))) + 0` |
 | Usar outra medida | `[Nome da medida] * 100` |
 
-`DIVIDE` devolve vazio quando o divisor é zero, em vez de erro. Uma razão entre somas é ponderada: o PIB por habitante de uma UF é o PIB da UF dividido pela população da UF, e não a média dos municípios.
+`DIVIDE` devolve vazio quando o divisor é zero, em vez de erro. Uma contagem sem nenhuma linha também dá vazio; o `+ 0` no fim faz aparecer 0. Uma razão entre somas é ponderada: o PIB por habitante de uma UF é o PIB da UF dividido pela população da UF, e não a média dos municípios.
 
 Formatos comuns: `#,0` (inteiro com separador de milhar), `#,0.0` (uma casa), `0.0` (uma casa, sem milhar), `0.0%` (percentual de uma razão entre 0 e 1). O Power BI mostra vírgula ou ponto conforme o idioma do computador.
 

@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 196,
-    "z": 0,
+    "z": 3000,
     "height": 468,
     "width": 540,
-    "tabOrder": 0
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -45,7 +45,7 @@
                   "Property": "Distância até 6,0 (anos iniciais)"
                 }
               },
-              "queryRef": "Distância até 6,0 (anos iniciais)",
+              "queryRef": "Municipios.Distância até 6,0 (anos iniciais)",
               "nativeQueryRef": "Distância até 6,0 (anos iniciais)"
             }
           ]

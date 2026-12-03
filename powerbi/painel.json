@@ -21,8 +21,8 @@
     {"nome": "IDEB anos iniciais", "dax": "AVERAGE(Municipios[ideb_anos_iniciais])", "formato": "0.0"},
     {"nome": "IDEB anos finais", "dax": "AVERAGE(Municipios[ideb_anos_finais])", "formato": "0.0"},
     {"nome": "Queda iniciais para finais", "dax": "[IDEB anos iniciais] - [IDEB anos finais]", "formato": "0.0"},
-    {"nome": "Sem IDEB anos iniciais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais])))", "formato": "#,0"},
-    {"nome": "Sem IDEB anos finais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_finais])))", "formato": "#,0"},
+    {"nome": "Sem IDEB anos iniciais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais]))) + 0", "formato": "#,0"},
+    {"nome": "Sem IDEB anos finais", "dax": "COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_finais]))) + 0", "formato": "#,0"},
     {"nome": "Distância até 6,0 (anos iniciais)", "dax": "IF(ISBLANK([IDEB anos iniciais]), BLANK(), 6 - [IDEB anos iniciais])", "formato": "0.0"}
   ],
   "paginas": [

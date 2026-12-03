@@ -98,6 +98,10 @@ def parse_number(text, kind):
     return float(text)
 
 
+def is_text(value):
+    return isinstance(value, str) and value.strip() != ""
+
+
 def suggest(name, options):
     close = difflib.get_close_matches(name, list(options), n=1)
     return f" Você quis dizer '{close[0]}'?" if close else ""
@@ -157,7 +161,7 @@ def check_spec(spec, base_dir):
                         "cada uma: \"texto\", \"inteiro\" ou \"decimal\".")
         columns = {}
     for column, kind in columns.items():
-        if kind not in TYPES:
+        if not isinstance(kind, str) or kind not in TYPES:
             problems.append(f"A coluna '{column}' tem tipo '{kind}'. Use \"texto\", \"inteiro\" ou \"decimal\".")
         if header and column not in header:
             problems.append(f"A coluna '{column}' não existe no CSV.{suggest(column, header)}")
@@ -182,18 +186,23 @@ def check_spec(spec, base_dir):
     for column in columns:
         names[column] = "coluna"
     for item in calculated:
-        if not isinstance(item, dict) or not {"nome", "dax"} <= set(item):
-            problems.append("Cada coluna calculada precisa de 'nome' e 'dax'.")
+        if (not isinstance(item, dict) or not {"nome", "dax"} <= set(item)
+                or not is_text(item["nome"])):
+            problems.append("Cada coluna calculada precisa de 'nome' (um texto) e 'dax'.")
             continue
-        if item.get("tipo", "texto") not in TYPES:
+        tipo = item.get("tipo", "texto")
+        if not isinstance(tipo, str) or tipo not in TYPES:
             problems.append(f"A coluna calculada '{item['nome']}' tem tipo inválido.")
         if item["nome"] in names:
             problems.append(f"O nome '{item['nome']}' está repetido.")
         names[item["nome"]] = "coluna"
     for item in measures:
-        if not isinstance(item, dict) or not {"nome", "dax"} <= set(item):
-            problems.append("Cada medida precisa de 'nome' e 'dax'.")
+        if (not isinstance(item, dict) or not {"nome", "dax"} <= set(item)
+                or not is_text(item["nome"])):
+            problems.append("Cada medida precisa de 'nome' (um texto) e 'dax'.")
             continue
+        if "formato" in item and not isinstance(item["formato"], str):
+            problems.append(f"O 'formato' da medida '{item['nome']}' precisa ser um texto, como \"#,0\".")
         if item["nome"] in names:
             problems.append(f"O nome '{item['nome']}' está repetido entre colunas e medidas.")
         names[item["nome"]] = "medida"
@@ -204,7 +213,7 @@ def check_spec(spec, base_dir):
     column_names = {n for n, k in names.items() if k == "coluna"}
     measure_names = {n for n, k in names.items() if k == "medida"}
     for item in calculated + measures:
-        if isinstance(item, dict) and "dax" in item:
+        if isinstance(item, dict) and "dax" in item and is_text(item.get("nome")):
             problems.extend(check_dax(item["nome"], item["dax"], table, column_names, measure_names))
 
     pages = spec.get("paginas")
@@ -236,9 +245,9 @@ def check_dax(owner, dax, table, columns, measures):
             if ref_table != table:
                 problems.append(f"Em '{owner}', a tabela '{ref_table}' não existe. A tabela do painel "
                                 f"se chama '{table}'.")
-            elif field not in columns:
-                problems.append(f"Em '{owner}', a coluna {table}[{field}] não existe."
-                                f"{suggest(field, columns)}")
+            elif field not in columns and field not in measures:
+                problems.append(f"Em '{owner}', {table}[{field}] não é coluna nem medida."
+                                f"{suggest(field, measures | columns)}")
         elif field not in measures and field not in columns:
             problems.append(f"Em '{owner}', [{field}] não é medida nem coluna."
                             f"{suggest(field, measures | columns)}")
@@ -263,6 +272,9 @@ def check_page(number, page, names, page_names):
     if "cor_titulo" in page and not (isinstance(page["cor_titulo"], str)
                                      and re.fullmatch(r"#[0-9A-Fa-f]{6}", page["cor_titulo"])):
         problems.append(where + ": 'cor_titulo' precisa ser uma cor como \"#C0392B\".")
+    for key in ("titulo", "subtitulo", "nota"):
+        if key in page and not isinstance(page[key], str):
+            problems.append(f"{where}: '{key}' precisa ser um texto.")
     boxes = []
     if page.get("titulo") or page.get("subtitulo"):
         boxes.append(("o cabeçalho da página", (0, 0, PAGE_WIDTH, HEADER_BOTTOM)))
@@ -274,11 +286,14 @@ def check_page(number, page, names, page_names):
             problems.append(label + " precisa ser um objeto.")
             continue
         kind = item.get("tipo")
-        if kind not in VISUAL_TYPES:
+        if not isinstance(kind, str) or kind not in VISUAL_TYPES:
             problems.append(f"{label}: tipo '{kind}' desconhecido. Use um destes: "
                             + ", ".join(VISUAL_TYPES) + ".")
             continue
-        if item.get("titulo"):
+        for key in ("titulo", "subtitulo"):
+            if key in item and not isinstance(item[key], str):
+                problems.append(f"{label}: '{key}' precisa ser um texto.")
+        if is_text(item.get("titulo")):
             label = f"{where}, visual '{item['titulo']}'"
         required, optional = VISUAL_FIELDS[kind]
         missing = required - set(item)
@@ -287,7 +302,7 @@ def check_page(number, page, names, page_names):
         extra = set(item) - required - optional - COMMON_FIELDS
         if extra:
             problems.append(f"{label} ({kind}) não usa: " + ", ".join(sorted(extra)) + ".")
-        if kind not in ("texto",) and not item.get("titulo"):
+        if kind not in ("texto",) and not is_text(item.get("titulo")):
             problems.append(label + " precisa de 'titulo': diga em palavras o que o visual responde.")
         problems.extend(check_fields(label, kind, item, names))
         position = item.get("posicao")
@@ -310,14 +325,23 @@ def check_page(number, page, names, page_names):
 def check_fields(label, kind, item, names):
     problems = []
 
-    def need(key, expected):
+    def need(key, expected, many=False):
         value = item.get(key)
         if value is None:
             return
-        values = value if isinstance(value, list) else [value]
-        if key in ("campos", "valor") and isinstance(value, list) and not value:
-            problems.append(f"{label}: '{key}' está vazio.")
+        if isinstance(value, list) and many:
+            values = value
+            if not value:
+                problems.append(f"{label}: '{key}' está vazio.")
+        elif isinstance(value, list):
+            problems.append(f"{label}: em {kind}, '{key}' é um único nome, não uma lista.")
+            return
+        else:
+            values = [value]
         for field in values:
+            if not isinstance(field, str):
+                problems.append(f"{label}: '{key}' precisa ter nomes entre aspas, e tem {json.dumps(field)}.")
+                continue
             actual = names.get(field)
             if actual is None:
                 problems.append(f"{label}: '{field}' não é coluna nem medida.{suggest(str(field), names)}")
@@ -328,17 +352,24 @@ def check_fields(label, kind, item, names):
         need(key, "coluna")
     for key in ("medida", "x", "y", "tamanho"):
         need(key, "medida")
-    need("valor", "medida")
-    need("campos", None)
-    if kind != "linhas" and isinstance(item.get("valor"), list):
-        problems.append(f"{label}: em {kind}, 'valor' é uma única medida.")
-    if "top" in item and (not isinstance(item["top"], int) or item["top"] < 1):
+    need("valor", "medida", many=kind == "linhas")
+    if "campos" in item and not isinstance(item["campos"], list):
+        problems.append(f"{label}: 'campos' precisa ser uma lista de nomes.")
+    else:
+        need("campos", None, many=True)
+    top = item.get("top")
+    if "top" in item and (isinstance(top, bool) or not isinstance(top, int) or top < 1):
         problems.append(f"{label}: 'top' precisa ser um número inteiro positivo.")
+    if "tamanho_fonte" in item and not (isinstance(item["tamanho_fonte"], str)
+                                        and re.fullmatch(r"\d+(\.\d+)?pt", item["tamanho_fonte"])):
+        problems.append(f"{label}: 'tamanho_fonte' precisa ser um texto como \"11pt\".")
     if item.get("ordenar", "valor") not in ("valor", "categoria"):
         problems.append(f"{label}: 'ordenar' aceita \"valor\" ou \"categoria\".")
     if "escala_log" in item and not isinstance(item["escala_log"], bool):
         problems.append(f"{label}: 'escala_log' precisa ser true ou false.")
-    if kind == "texto" and not isinstance(item.get("texto"), (str, list)):
+    text = item.get("texto")
+    if kind == "texto" and not (isinstance(text, str)
+                                or (isinstance(text, list) and text and all(isinstance(t, str) for t in text))):
         problems.append(f"{label}: 'texto' precisa ser um texto ou uma lista de parágrafos.")
     return problems
 
@@ -394,9 +425,8 @@ class Builder:
         return {kind: {"Expression": {"SourceRef": {"Entity": self.model["tabela"]}}, "Property": name}}
 
     def projection(self, name):
-        field = self.field(name)
-        query_ref = name if "Measure" in field else self.model["tabela"] + "." + name
-        return {"field": field, "queryRef": query_ref, "nativeQueryRef": name}
+        return {"field": self.field(name), "queryRef": self.model["tabela"] + "." + name,
+                "nativeQueryRef": name}
 
     # -- modelo semântico ---------------------------------------------------
 
@@ -518,13 +548,23 @@ class Builder:
         if page.get("nota"):
             decorations.append(("nota", page["nota"], [24, NOTE_TOP + 2, 1232, PAGE_HEIGHT - NOTE_TOP - 2], "9pt", SOFT_COLOR))
         key = "pagina/" + page["nome"]
+        # A ordem de leitura (tecla Tab e leitor de tela): cabeçalho, visuais, nota.
+        order = 0
         for name, text, position, size, color in decorations:
+            if name == "nota":
+                continue
             spec = {"tipo": "texto", "texto": text, "tamanho_fonte": size, "posicao": position}
-            self.visual(folder, key + "/" + name, spec, color)
+            self.visual(folder, key + "/" + name, spec, color, order)
+            order += 1
         for index, spec in enumerate(page["visuais"], start=1):
-            self.visual(folder, f"{key}/visual/{index}", spec)
+            self.visual(folder, f"{key}/visual/{index}", spec, order=order)
+            order += 1
+        for name, text, position, size, color in decorations:
+            if name == "nota":
+                spec = {"tipo": "texto", "texto": text, "tamanho_fonte": size, "posicao": position}
+                self.visual(folder, key + "/" + name, spec, color, order)
 
-    def visual(self, page_folder, key, spec, text_color=TEXT_COLOR):
+    def visual(self, page_folder, key, spec, text_color=TEXT_COLOR, order=0):
         kind = spec["tipo"]
         visual_type = VISUAL_TYPES[kind]
         name = self.short_id(key)
@@ -565,7 +605,8 @@ class Builder:
         document = {
             "$schema": ITEM + "report/definition/visualContainer/2.1.0/schema.json",
             "name": name,
-            "position": {"x": x, "y": y, "z": 0, "height": h, "width": w, "tabOrder": 0},
+            "position": {"x": x, "y": y, "z": order * 1000, "height": h, "width": w,
+                         "tabOrder": order * 1000},
             "visual": config}
         if spec.get("top"):
             document["filterConfig"] = {"filters": [self.top_filter(name, spec)]}
@@ -778,6 +819,13 @@ def generate(spec_path, output=None, force=False, dry_run=False, schemas=False):
                     raise ValueError("O manifesto aponta para fora da pasta do painel: " + relative)
                 if relative not in files and target.is_file():
                     target.unlink()
+                    # Apaga as pastas que ficaram vazias (página ou visual removido).
+                    parent = target.parent
+                    while parent != destination and destination in parent.parents:
+                        if any(parent.iterdir()):
+                            break
+                        parent.rmdir()
+                        parent = parent.parent
             for relative in files:
                 target = destination / relative
                 target.parent.mkdir(parents=True, exist_ok=True)

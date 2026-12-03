@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 104,
-    "z": 0,
+    "z": 5000,
     "height": 96,
     "width": 192,
-    "tabOrder": 0
+    "tabOrder": 5000
   },
   "visual": {
     "visualType": "card",
@@ -27,7 +27,7 @@
                   "Property": "Queda iniciais para finais"
                 }
               },
-              "queryRef": "Queda iniciais para finais",
+              "queryRef": "Municipios.Queda iniciais para finais",
               "nativeQueryRef": "Queda iniciais para finais"
             }
           ]

@@ -4,10 +4,10 @@
   "position": {
     "x": 648,
     "y": 212,
-    "z": 0,
+    "z": 9000,
     "height": 452,
     "width": 608,
-    "tabOrder": 0
+    "tabOrder": 9000
   },
   "visual": {
     "visualType": "clusteredBarChart",
@@ -45,7 +45,7 @@
                   "Property": "IDEB anos finais"
                 }
               },
-              "queryRef": "IDEB anos finais",
+              "queryRef": "Municipios.IDEB anos finais",
               "nativeQueryRef": "IDEB anos finais"
             }
           ]

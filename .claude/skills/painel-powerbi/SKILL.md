@@ -103,6 +103,8 @@ Mudanças feitas com o mouse no Power BI são perdidas na próxima geração. Se
 
 Se o projeto usa Git, os arquivos a versionar são `powerbi/painel.json`, `powerbi/conferencia.md`, os scripts em `powerbi/` e a pasta `powerbi/pbip/`. O gerador cria o `.gitignore` que deixa de fora o cache local do Power BI.
 
+O projeto gerado guarda o caminho completo do CSV no computador onde foi gerado. Quem clonar o repositório em outra pasta ou outro computador deve rodar o gerador com `--force` antes de abrir o `.pbip`; sem isso, o Power BI não acha o CSV ao atualizar.
+
 ## Resposta ao aluno
 
 Ao terminar, diga em poucas linhas:

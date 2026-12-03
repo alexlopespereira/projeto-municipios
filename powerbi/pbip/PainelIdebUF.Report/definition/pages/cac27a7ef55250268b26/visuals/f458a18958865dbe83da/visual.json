@@ -4,10 +4,10 @@
   "position": {
     "x": 24,
     "y": 104,
-    "z": 0,
+    "z": 2000,
     "height": 96,
     "width": 192,
-    "tabOrder": 0
+    "tabOrder": 2000
   },
   "visual": {
     "visualType": "card",
@@ -27,7 +27,7 @@
                   "Property": "Municípios"
                 }
               },
-              "queryRef": "Municípios",
+              "queryRef": "Municipios.Municípios",
               "nativeQueryRef": "Municípios"
             }
           ]

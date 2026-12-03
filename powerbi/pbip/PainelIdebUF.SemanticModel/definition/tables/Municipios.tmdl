@@ -21,11 +21,11 @@ table Municipios
 		formatString: 0.0
 		lineageTag: b0feacb1-0bcc-5b62-b678-03e213549b00
 
-	measure 'Sem IDEB anos iniciais' = COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais])))
+	measure 'Sem IDEB anos iniciais' = COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_iniciais]))) + 0
 		formatString: #,0
 		lineageTag: 7b85afb1-1599-564c-94fb-ef7bec94aaaa
 
-	measure 'Sem IDEB anos finais' = COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_finais])))
+	measure 'Sem IDEB anos finais' = COUNTROWS(FILTER(Municipios, ISBLANK(Municipios[ideb_anos_finais]))) + 0
 		formatString: #,0
 		lineageTag: c967e637-86ed-59a5-b335-f8513267b9d8
 
