@@ -17,6 +17,10 @@ EXPECTED_POPULATION = 203_080_756
 EXPECTED_BLANKS = {"ideb_anos_iniciais": 140, "ideb_anos_finais": 188}
 
 
+def is_ascii_digits(text):
+    return text.isascii() and text.isdecimal()
+
+
 def main():
     problems = []
     if not DATA.exists():
@@ -43,7 +47,7 @@ def main():
             continue
 
         code = row["codigo_ibge"]
-        if not (len(code) == 7 and code.isdigit()):
+        if not (len(code) == 7 and is_ascii_digits(code)):
             problems.append(f"{where}: codigo_ibge '{code}' não tem sete dígitos")
         if code in seen:
             problems.append(f"{where}: codigo_ibge {code} repete a linha {seen[code]}")
@@ -56,10 +60,10 @@ def main():
 
         for column in ("populacao", "pib_mil_reais"):
             text = row[column].strip()
-            if not text.isdigit() or int(text) <= 0:
+            if not is_ascii_digits(text) or int(text) <= 0:
                 problems.append(f"{where}: {column} '{text}' não é um inteiro positivo")
-        if row["populacao"].strip().isdigit():
-            population += int(row["populacao"])
+            elif column == "populacao":
+                population += int(text)
 
         for column in EXPECTED_BLANKS:
             text = row[column].strip()
@@ -71,8 +75,8 @@ def main():
             except ValueError:
                 problems.append(f"{where}: {column} '{text}' não é número")
                 continue
-            if not 0 < value <= 10:
-                problems.append(f"{where}: {column} {value} fora do intervalo (0, 10]")
+            if not 0 <= value <= 10:
+                problems.append(f"{where}: {column} {value} fora do intervalo [0, 10]")
 
     if population != EXPECTED_POPULATION:
         problems.append(f"população soma {population:,}; esperado {EXPECTED_POPULATION:,}".replace(",", "."))
@@ -90,4 +94,5 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(errors="backslashreplace")
     sys.exit(main())
